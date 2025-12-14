@@ -1,0 +1,16 @@
+{% load crispy_forms_tags %}
+
+<div class="container mt-5">
+    <a href="{% url 'task_list' %}" class="btn btn-secondary mb-3">Go Back to List</a>
+
+    <div class="card p-4 shadow-sm mx-auto" style="max-width: 600px;">
+        <h2 class="card-title">{% if form.instance.pk %}Edit Task{% else %}Create New Task{% endif %}</h2>
+        <hr>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            {{ form|crispy }}  <button class="btn btn-success btn-block mt-4" type="submit">Submit Task</button>
+        </form>
+    </div>
+</div>

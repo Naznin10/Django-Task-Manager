@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Login{% endblock title %}
+
+{% block content %}
+    <div class="container mt-5">
+        <div class="card p-4 shadow-sm mx-auto" style="max-width: 500px;">
+            <h2 class="text-center text-primary">Task Manager Login</h2>
+            <hr>
+
+            {% if form.errors %}
+                <div class="alert alert-danger" role="alert">
+                    Your username and password didn't match. Please try again.
+                </div>
+            {% endif %}
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                {{ form|crispy }} 
+                
+                <button class="btn btn-primary btn-block mt-4" type="submit">Log In</button>
+            </form>
+            
+            <p class="text-center mt-3">Don't have an account? <a href="{% url 'register' %}">Register</a></p>
+        </div>
+    </div>
+{% endblock content %}

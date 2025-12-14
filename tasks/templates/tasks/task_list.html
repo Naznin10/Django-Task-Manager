@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}My Tasks{% endblock title %}
+
+{% block content %}
+    <div class="container mt-5">
+        <div class="card p-4 shadow-sm">
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1>📝 My Task List 
+                    <span class="badge badge-secondary ml-2">({{ count }} Incomplete)</span>
+                </h1>
+                <a href="{% url 'task_create' %}" class="btn btn-primary">Add Task</a> 
+            </div>
+            
+            <hr>
+            
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <form method="GET" class="form-inline d-flex flex-wrap justify-content-between">
+                        
+                        <div class="form-group mb-2">
+                            <input type="text" name="search-area" value="{{ search_input }}" class="form-control" placeholder="Search by task title...">
+                            <button class="btn btn-outline-primary ml-2" type="submit">Search</button>
+                        </div>
+                        
+                        <div class="form-group mb-2 ml-4">
+                            <label class="mr-2">Sort by Priority:</label>
+                            <a href="?sort=priority_desc&search-area={{ search_input }}" class="btn btn-sm btn-outline-danger mr-2 {% if sort_order == 'priority_desc' %}active{% endif %}">Highest</a>
+                            <a href="?sort=priority_asc&search-area={{ search_input }}" class="btn btn-sm btn-outline-info {% if sort_order == 'priority_asc' %}active{% endif %}">Lowest</a>
+                        </div>
+                        
+                        <div class="form-group mb-2">
+                            <label for="filter-complete" class="mr-2">Filter Status:</label>
+                            <select name="filter-complete" id="filter-complete" class="form-control">
+                                <option value="">Show All</option>
+                                <option value="incomplete" {% if filter_complete == 'incomplete' %}selected{% endif %}>Show Incomplete</option>
+                            </select>
+                            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary ml-2">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <hr>
+
+            {% for task in tasks %}
+            <div class="card mb-2">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    
+                    <div class="d-flex align-items-center">
+                        <form method="POST" action="{% url 'task_toggle' task.id %}" class="mr-3">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm 
+                                {% if task.complete %}btn-success{% else %}btn-outline-secondary{% endif %}"
+                                style="width: 30px; height: 30px; border-radius: 50%;">
+                                {% if task.complete %}✓{% endif %}
+                            </button>
+                        </form>
+                        
+                        <span class="h5 mb-0 {% if task.complete %}text-muted{% endif %}">
+                            {% if task.complete %}
+                                <s class="text-muted">{{ task.title }}</s>
+                            {% else %}
+                                {{ task.title }}
+                            {% endif %}
+                        </span>
+                        
+                        {% if task.priority == 'High' %}
+                            {% with badge_color='danger' %} {% endwith %}
+                        {% elif task.priority == 'Medium' %}
+                            {% with badge_color='warning' %} {% endwith %}
+                        {% else %}
+                            {% with badge_color='info' %} {% endwith %}
+                        {% endif %}
+
+                        <small class="text-white ml-3 badge badge-{{ badge_color }}">{{ task.priority }}</small>
+                    </div>
+                    
+                    <div>
+                        <a href="{% url 'task_detail' task.id %}" class="btn btn-sm btn-info">View</a> 
+                        <a href="{% url 'task_update' task.id %}" class="btn btn-sm btn-warning">Edit</a> 
+                        <a href="{% url 'task_delete' task.id %}" class="btn btn-sm btn-danger">Delete</a> 
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="alert alert-info">
+                No tasks found. Time to create one!
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock content %}
